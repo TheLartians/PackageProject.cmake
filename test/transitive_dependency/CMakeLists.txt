@@ -19,8 +19,8 @@ CPMAddPackage(
 CPMAddPackage(
   NAME cxxopts
   GITHUB_REPOSITORY jarro2783/cxxopts
-  VERSION 2.2.0
-  OPTIONS "CXXOPTS_BUILD_EXAMPLES Off" "CXXOPTS_BUILD_TESTS Off"
+  VERSION 3.0.0
+  OPTIONS "CXXOPTS_BUILD_EXAMPLES Off" "CXXOPTS_BUILD_TESTS Off" "CXXOPTS_ENABLE_INSTALL 1"
 )
 
 # Set default visibility to hidden for all targets
@@ -29,14 +29,18 @@ set(CMAKE_VISIBILITY_INLINES_HIDDEN YES)
 
 add_library(${PROJECT_NAME} SHARED source/transitive_dependency.cpp)
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
-target_link_libraries(${PROJECT_NAME} PUBLIC fmt::fmt-header-only cxxopts)
+target_link_libraries(${PROJECT_NAME} PUBLIC fmt::fmt-header-only cxxopts::cxxopts)
 
 target_include_directories(
   transitive_dependency PUBLIC $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
                                $<INSTALL_INTERFACE:include/${PROJECT_NAME}-${PROJECT_VERSION}>
 )
 
-add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../.. PackageProject)
+if(${TEST_INSTALLED_VERSION_PACKAGEPROJECT})
+  find_package(PackageProject.cmake)
+else()
+  add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../.. PackageProject)
+endif()
 
 packageProject(
   NAME ${PROJECT_NAME}
